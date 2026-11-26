@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Tambal Ban Finder</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+  <!-- ===================== LOGIN ===================== -->
+  <section id="loginView" class="login-wrap">
+    <div class="card login-card shadow-lg">
+      <div class="card-body p-4">
+        <div class="text-center mb-4">
+          <div class="login-logo"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+          <h1 class="h4 mt-3 mb-1">Admin Tambal Ban</h1>
+          <p class="text-muted small mb-0">Masuk untuk mengelola data lokasi</p>
+        </div>
+
+        <div id="loginAlert"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="loginUser" class="form-label">Username</label>
+            <input id="loginUser" type="text" class="form-control" autocomplete="username" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="loginPass" class="form-label">Password</label>
+            <div class="input-group">
+              <input id="loginPass" type="password" class="form-control" autocomplete="current-password" required>
+              <button id="togglePass" type="button" class="btn btn-outline-secondary" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <button id="loginBtn" type="submit" class="btn btn-primary w-100">
+            <i class="fa-solid fa-right-to-bracket me-1"></i>Masuk
+          </button>
+        </form>
+        <div class="text-center mt-3"><a href="index.html" class="small text-decoration-none">&larr; Kembali ke peta</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== APLIKASI ADMIN ===================== -->
+  <div id="appView" class="d-none">
+    <nav class="navbar navbar-dark bg-primary px-3 sticky-top">
+      <span class="navbar-brand mb-0 fw-bold"><i class="fa-solid fa-circle-dot me-2"></i>Admin Tambal Ban</span>
+      <div class="d-flex align-items-center gap-2 text-white">
+        <span class="small d-none d-sm-inline"><i class="fa-solid fa-user me-1"></i><span id="adminName">-</span></span>
+        <a href="index.html" class="btn btn-outline-light btn-sm" target="_blank" rel="noopener"><i class="fa-solid fa-map"></i><span class="d-none d-md-inline ms-1">Lihat Peta</span></a>
+        <button id="btnLogout" type="button" class="btn btn-light btn-sm"><i class="fa-solid fa-right-from-bracket"></i><span class="d-none d-md-inline ms-1">Keluar</span></button>
+      </div>
+    </nav>
+
+    <main class="container-fluid py-3 py-md-4">
+      <!-- Statistik -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-primary"><i class="fa-solid fa-location-dot"></i></div>
+            <div><div class="stat-value" id="statTotal">0</div><div class="small text-muted">Total tambal ban</div></div>
+          </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#0a58ca"><i class="fa-solid fa-circle-dot"></i></div>
+            <div><div class="stat-value" id="statTubeless">0</div><div class="small text-muted">Layanan Tubeless</div></div>
+          </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success"><i class="fa-solid fa-door-open"></i></div>
+            <div><div class="stat-value" id="statBuka">0</div><div class="small text-muted">Sedang buka</div></div>
+          </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon bg-secondary"><i class="fa-solid fa-door-closed"></i></div>
+            <div><div class="stat-value" id="statTutup">0</div><div class="small text-muted">Tutup sementara</div></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- Tabel -->
+      <div class="card border-0 shadow-sm" style="border-radius:12px">
+        <div class="card-body">
+          <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center mb-3">
+            <h2 class="h5 mb-0">Data Tambal Ban</h2>
+            <div class="d-flex gap-2">
+              <div class="input-group input-group-sm" style="min-width:230px">
+                <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input id="tableSearch" type="search" class="form-control" placeholder="Cari nama / alamat / kecamatan">
+              </div>
+              <button id="btnReload" type="button" class="btn btn-outline-secondary btn-sm" title="Muat ulang" aria-label="Muat ulang"><i class="fa-solid fa-rotate"></i></button>
+              <button id="btnAdd" type="button" class="btn btn-primary btn-sm text-nowrap"><i class="fa-solid fa-plus me-1"></i>Tambah</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover admin-table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Foto</th><th>Nama &amp; Alamat</th><th>Kec./Kota</th><th>Layanan</th>
+                  <th>Kendaraan</th><th>Status</th><th>Update</th><th class="text-end">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"><tr><td colspan="8" class="text-center py-4 text-muted">Memuat…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="small text-muted mt-2" id="tableInfo"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== MODAL FORM ===================== -->
+  <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="dataForm" novalidate>
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="formTitle">Tambah Tambal Ban</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="f_id">
+            <div class="row g-3">
+              <!-- Kolom kiri: data -->
+              <div class="col-lg-6">
+                <div class="mb-3">
+                  <label for="f_nama" class="form-label">Nama usaha <span class="text-danger">*</span></label>
+                  <input id="f_nama" class="form-control" maxlength="120" required>
+                  <div class="invalid-feedback">Nama usaha wajib diisi.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="f_alamat" class="form-label">Alamat <span class="text-danger">*</span></label>
+                  <textarea id="f_alamat" class="form-control" rows="2" maxlength="300" required></textarea>
+                  <div class="invalid-feedback">Alamat wajib diisi.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="f_kecamatan" class="form-label">Kecamatan / Kota <span class="text-danger">*</span></label>
+                  <input id="f_kecamatan" class="form-control" maxlength="100" placeholder="mis. Kotagede, Yogyakarta" required>
+                  <div class="invalid-feedback">Kecamatan/Kota wajib diisi.</div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="f_layanan" class="form-label">Jenis layanan <span class="text-danger">*</span></label>
+                    <select id="f_layanan" class="form-select" required>
+                      <option value="">Pilih…</option>
+                      <option>Ban Biasa</option>
+                      <option>Tubeless</option>
+                      <option>Biasa &amp; Tubeless</option>
+                    </select>
+                    <div class="invalid-feedback">Pilih jenis layanan.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="f_kendaraan" class="form-label">Jenis kendaraan <span class="text-danger">*</span></label>
+                    <select id="f_kendaraan" class="form-select" required>
+                      <option value="">Pilih…</option>
+                      <option>Motor</option>
+                      <option>Mobil</option>
+                      <option>Motor &amp; Mobil</option>
+                    </select>
+                    <div class="invalid-feedback">Pilih jenis kendaraan.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="f_harga" class="form-label">Estimasi harga</label>
+                    <input id="f_harga" class="form-control" maxlength="100" placeholder="Rp 15.000 - Rp 25.000">
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="f_jam" class="form-label">Jam operasional</label>
+                    <input id="f_jam" class="form-control" maxlength="60" placeholder="07.00 - 22.00 atau 24 Jam">
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="f_wa" class="form-label">Kontak WhatsApp</label>
+                    <input id="f_wa" class="form-control" inputmode="numeric" placeholder="628xxxxxxxxxx">
+                    <div class="invalid-feedback">Format harus 628xxxxxxxxxx.</div>
+                    <div class="form-text">08xx otomatis diubah menjadi 628xx.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="f_status" class="form-label">Status <span class="text-danger">*</span></label>
+                    <select id="f_status" class="form-select" required>
+                      <option>Buka</option>
+                      <option>Tutup Sementara</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kolom kanan: peta & foto -->
+              <div class="col-lg-6">
+                <label class="form-label">Titik lokasi <span class="text-danger">*</span></label>
+                <div id="pickerMap" class="mb-2"></div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <button type="button" id="btnGps" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-location-crosshairs me-1"></i>Gunakan GPS saya</button>
+                  <span class="small text-muted align-self-center">Klik peta atau geser pin untuk menentukan titik.</span>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <input id="f_lat" class="form-control form-control-sm" inputmode="decimal" placeholder="Latitude" aria-label="Latitude" required>
+                    <div class="invalid-feedback">Latitude -90 s.d. 90.</div>
+                  </div>
+                  <div class="col-6">
+                    <input id="f_lng" class="form-control form-control-sm" inputmode="decimal" placeholder="Longitude" aria-label="Longitude" required>
+                    <div class="invalid-feedback">Longitude -180 s.d. 180.</div>
+                  </div>
+                </div>
+
+                <label for="f_foto" class="form-label">Foto lokasi</label>
+                <input id="f_foto" type="file" class="form-control mb-2" accept="image/jpeg,image/png,image/webp">
+                <img id="fotoPreview" class="photo-preview d-none mb-2" alt="Pratinjau foto">
+                <div id="hapusFotoWrap" class="form-check d-none">
+                  <input class="form-check-input" type="checkbox" id="f_hapus_foto">
+                  <label class="form-check-label small" for="f_hapus_foto">Hapus foto saat ini</label>
+                </div>
+                <div class="form-text">Foto diperkecil otomatis (maks. 1280 px) lalu disimpan di Google Drive.</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btnSave" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL HAPUS ===================== -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="text-danger fs-1 mb-2"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h2 class="h5">Hapus data ini?</h2>
+          <p class="mb-1 fw-semibold" id="deleteName"></p>
+          <p class="small text-muted">Data beserta fotonya akan dihapus dan tidak dapat dikembalikan.</p>
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnConfirmDelete" class="btn btn-danger"><i class="fa-solid fa-trash me-1"></i>Ya, hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastBox"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

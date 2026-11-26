@@ -1,0 +1,204 @@
+/* ==========================================================================
+   style.css — Peta layar penuh, sidebar, kartu info, responsif mobile, admin
+   ========================================================================== */
+
+:root {
+  --tb-primary: #0d6efd;
+  --tb-header-h: 56px;
+  --tb-sidebar-w: 390px;
+  --tb-radius: 12px;
+}
+
+html, body { height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+/* ---------- Layout halaman publik ---------- */
+body.app-body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #f4f6f9;
+}
+.app-header { height: var(--tb-header-h); flex: 0 0 auto; z-index: 1030; }
+.app-main { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
+
+.app-sidebar {
+  width: var(--tb-sidebar-w);
+  flex: 0 0 var(--tb-sidebar-w);
+  background: #fff;
+  border-right: 1px solid #dee2e6;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  z-index: 1020;
+}
+.sidebar-handle {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem .9rem;
+  border-bottom: 1px solid #eee;
+}
+.sidebar-filters { padding: .75rem; border-bottom: 1px solid #eee; }
+.sidebar-summary {
+  display: flex;
+  justify-content: space-between;
+  padding: .4rem .9rem;
+  font-size: .78rem;
+  color: #6c757d;
+  background: #f8f9fa;
+  border-bottom: 1px solid #eee;
+}
+.sidebar-list { flex: 1 1 auto; overflow-y: auto; padding: .5rem; -webkit-overflow-scrolling: touch; }
+
+.map-wrap { flex: 1 1 auto; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; z-index: 0; }
+
+.alert-area {
+  position: absolute;
+  top: .75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 1.5rem));
+  z-index: 600;
+  pointer-events: none;
+}
+.alert-area .alert { pointer-events: auto; }
+
+.map-fab { position: absolute; top: .75rem; left: .75rem; z-index: 500; border-radius: 999px; }
+.fab-toggle {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1010;
+  border-radius: 999px;
+  padding: .55rem 1.2rem;
+  font-weight: 600;
+}
+.map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: .75rem;
+  background: rgba(255, 255, 255, .75);
+  backdrop-filter: blur(2px);
+}
+
+/* ---------- Kartu daftar lokasi ---------- */
+.loc-card {
+  display: flex;
+  gap: .7rem;
+  padding: .55rem;
+  margin-bottom: .5rem;
+  background: #fff;
+  border: 1px solid #e5e8ec;
+  border-radius: var(--tb-radius);
+  cursor: pointer;
+  transition: box-shadow .15s, border-color .15s, transform .15s;
+}
+.loc-card:hover, .loc-card:focus-visible {
+  border-color: var(--tb-primary);
+  box-shadow: 0 4px 14px rgba(13, 110, 253, .15);
+  outline: none;
+}
+.loc-card.is-closed { opacity: .72; }
+.loc-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: 0 0 64px; background: #e9ecef; }
+.loc-info { min-width: 0; flex: 1 1 auto; }
+.loc-name { font-weight: 600; line-height: 1.25; }
+.loc-meta { font-size: .78rem; color: #6c757d; }
+.tb-badge { font-size: .68rem; font-weight: 600; color: #fff; padding: .2em .55em; border-radius: 999px; display: inline-block; }
+.tb-badge.status-buka { background: #198754; }
+.tb-badge.status-tutup { background: #6c757d; }
+.tb-badge.kendaraan { background: #e9ecef; color: #495057; }
+.jarak-chip { font-size: .72rem; font-weight: 700; color: #dc3545; }
+
+/* ---------- Popup Leaflet ---------- */
+.tb-leaflet-popup .leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: var(--tb-radius); }
+.tb-leaflet-popup .leaflet-popup-content { margin: 0; width: 270px !important; }
+.tb-leaflet-popup a.leaflet-popup-close-button {
+  top: 6px; right: 6px; width: 26px; height: 26px; line-height: 24px;
+  background: rgba(0, 0, 0, .45); color: #fff; border-radius: 50%; text-align: center; padding: 0; font-size: 18px;
+}
+.tb-popup-img { width: 100%; height: 135px; object-fit: cover; display: block; background: #e9ecef; }
+.tb-popup-body { padding: .7rem .8rem .8rem; }
+.tb-popup-title { font-size: 1rem; font-weight: 700; margin: 0 0 .35rem; line-height: 1.25; }
+.tb-info-list { list-style: none; margin: .5rem 0 .6rem; padding: 0; font-size: .82rem; }
+.tb-info-list li { display: flex; gap: .5rem; margin-bottom: .25rem; }
+.tb-info-list i { width: 1rem; text-align: center; color: #6c757d; margin-top: .15rem; flex: 0 0 1rem; }
+.tb-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tb-actions .btn { flex: 1 1 auto; font-size: .8rem; }
+.tb-user-icon { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); }
+
+/* ---------- Legenda ---------- */
+.tb-legend {
+  background: rgba(255, 255, 255, .95);
+  padding: .5rem .7rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .25);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.tb-legend img { width: 15px; height: 20px; vertical-align: middle; margin-right: .4rem; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767.98px) {
+  :root { --tb-sidebar-w: 100%; }
+  .app-sidebar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    width: auto; height: 72%;
+    flex: none;
+    border-right: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, .25);
+    transform: translateY(105%);
+    transition: transform .3s ease;
+  }
+  .app-sidebar.open { transform: translateY(0); }
+  .sidebar-handle { display: flex; }
+  .tb-legend { display: none; }
+  .tb-leaflet-popup .leaflet-popup-content { width: 240px !important; }
+  .map-fab span { display: none; }
+}
+
+/* ==========================================================================
+   Halaman Admin
+   ========================================================================== */
+body.admin-body { background: #f4f6f9; min-height: 100vh; }
+
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #0d6efd 0%, #0a3d91 100%);
+}
+.login-card { width: 100%; max-width: 400px; border: 0; border-radius: 16px; }
+.login-logo {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #e7f0ff; color: var(--tb-primary);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1.7rem;
+}
+
+.stat-card { border: 0; border-radius: var(--tb-radius); box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: #fff;
+}
+.stat-value { font-size: 1.7rem; font-weight: 700; line-height: 1; }
+
+.table-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; background: #e9ecef; }
+.admin-table th { white-space: nowrap; font-size: .82rem; }
+.admin-table td { vertical-align: middle; font-size: .88rem; }
+
+#pickerMap { height: 320px; border-radius: .5rem; border: 1px solid #ced4da; z-index: 0; }
+.photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: .5rem; background: #e9ecef; }
+.toast-container { z-index: 2000; }
