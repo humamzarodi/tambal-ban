@@ -219,7 +219,9 @@
     const hybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
       maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google'
     });
-    S.pickerMap = L.map('pickerMap', { layers: [osm] }).setView(CONFIG.MAP_CENTER, CONFIG.MAP_ZOOM);
+    const compact = window.matchMedia('(max-width: 991.98px)').matches;
+S.pickerMap = L.map('pickerMap', { layers: [osm], dragging: !compact })
+  .setView(CONFIG.MAP_CENTER, CONFIG.MAP_ZOOM);
     L.control.layers({ 'OpenStreetMap': osm, 'Google Hybrid': hybrid }, null, { position: 'topright' }).addTo(S.pickerMap);
     S.pickerMap.on('click', (ev) => setPoint(ev.latlng.lat, ev.latlng.lng, false));
     S.pickerReady = true;
@@ -270,6 +272,16 @@
   $('f_lng').addEventListener('change', syncFromInputs);
 
   $('btnGps').addEventListener('click', () => {
+    $('btnMapDrag').addEventListener('click', () => {
+  if (!S.pickerReady) return;
+  const d = S.pickerMap.dragging;
+  const on = !d.enabled();
+  if (on) d.enable(); else d.disable();
+  const b = $('btnMapDrag');
+  b.classList.toggle('btn-primary', on);
+  b.classList.toggle('btn-outline-secondary', !on);
+  b.querySelector('span').textContent = 'Geser peta: ' + (on ? 'HIDUP' : 'MATI');
+});
     if (!navigator.geolocation) { toast('Browser tidak mendukung geolokasi.', 'warning'); return; }
     const btn = $('btnGps');
     btn.disabled = true;
@@ -422,9 +434,14 @@
     e.preventDefault();
     if (S.saving) return;
     if (!validateForm()) {
-      toast('Periksa kembali isian yang ditandai merah.', 'warning');
-      return;
-    }
+  toast('Periksa kembali isian yang ditandai merah.', 'warning');
+  const bad = $('dataForm').querySelector(':invalid, .is-invalid');
+  if (bad) {
+    bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    bad.focus({ preventScroll: true });
+  }
+  return;
+}
     const id = $('f_id').value;
     const data = {
       id,
