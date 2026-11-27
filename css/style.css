@@ -202,3 +202,20 @@ body.admin-body { background: #f4f6f9; min-height: 100vh; }
 #pickerMap { height: 320px; border-radius: .5rem; border: 1px solid #ced4da; z-index: 0; }
 .photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: .5rem; background: #e9ecef; }
 .toast-container { z-index: 2000; }
+
+/* ===== Admin: responsif HP ===== */
+.search-box { min-width: 0; }
+@media (min-width: 768px) { .search-box { min-width: 230px; } }
+
+@media (max-width: 991.98px) {
+  #formModal .modal-content { height: 100vh; height: 100dvh; border-radius: 0; }
+  #formModal .modal-body { padding: 1rem .9rem; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #formModal .form-label { font-weight: 600; margin-bottom: .25rem; }
+  #formModal .form-control,
+  #formModal .form-select { font-size: 16px; min-height: 46px; }   /* 16px = iPhone tidak zoom otomatis */
+  #formModal textarea.form-control { min-height: 84px; }
+  #formModal .btn { min-height: 46px; }
+  #formModal .modal-footer { display: grid; grid-template-columns: 1fr 2fr; gap: .5rem; }
+  #formModal .modal-footer > * { margin: 0; }
+  #pickerMap { height: 300px; }
+}
