@@ -120,7 +120,7 @@
 
   <!-- ===================== MODAL FORM ===================== -->
   <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
       <div class="modal-content">
         <form id="dataForm" novalidate>
           <div class="modal-header">
@@ -195,21 +195,22 @@
               <!-- Kolom kanan: peta & foto -->
               <div class="col-lg-6">
                 <label class="form-label">Titik lokasi <span class="text-danger">*</span></label>
-                <div id="pickerMap" class="mb-2"></div>
-                <div class="d-flex flex-wrap gap-2 mb-2">
-                  <button type="button" id="btnGps" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-location-crosshairs me-1"></i>Gunakan GPS saya</button>
-                  <span class="small text-muted align-self-center">Klik peta atau geser pin untuk menentukan titik.</span>
+              <div id="pickerMap" class="mb-2"></div>
+              <div class="d-grid d-sm-flex gap-2 mb-2">
+                <button type="button" id="btnGps" class="btn btn-outline-primary"><i class="fa-solid fa-location-crosshairs me-1"></i>Gunakan GPS saya</button>
+                <button type="button" id="btnMapDrag" class="btn btn-outline-secondary d-lg-none"><i class="fa-solid fa-hand me-1"></i><span>Geser peta: MATI</span></button>
+              </div>
+              <div class="small text-muted mb-2">Ketuk peta atau geser pin untuk menentukan titik.</div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <input id="f_lat" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Latitude (-7.80…)" aria-label="Latitude" required>
+                  <div class="invalid-feedback">Latitude -90 s.d. 90.</div>
                 </div>
-                <div class="row g-2 mb-3">
-                  <div class="col-6">
-                    <input id="f_lat" class="form-control form-control-sm" inputmode="decimal" placeholder="Latitude" aria-label="Latitude" required>
-                    <div class="invalid-feedback">Latitude -90 s.d. 90.</div>
-                  </div>
-                  <div class="col-6">
-                    <input id="f_lng" class="form-control form-control-sm" inputmode="decimal" placeholder="Longitude" aria-label="Longitude" required>
-                    <div class="invalid-feedback">Longitude -180 s.d. 180.</div>
-                  </div>
+                <div class="col-6">
+                  <input id="f_lng" type="text" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Longitude (110.36…)" aria-label="Longitude" required>
+                  <div class="invalid-feedback">Longitude -180 s.d. 180.</div>
                 </div>
+              </div>
 
                 <label for="f_foto" class="form-label">Foto lokasi</label>
                 <input id="f_foto" type="file" class="form-control mb-2" accept="image/jpeg,image/png,image/webp">
